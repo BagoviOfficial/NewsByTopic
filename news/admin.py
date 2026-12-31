@@ -57,6 +57,7 @@ class UserAccessLinkAdmin(admin.ModelAdmin):
 
 
 User = get_user_model()
+admin.site.unregister(User)
 
 
 @admin.register(User)
