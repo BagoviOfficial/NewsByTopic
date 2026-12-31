@@ -74,8 +74,9 @@ class UserAccessLink(models.Model):
 
 class AccessLog(models.Model):
     EVENT_CHOICES = [
-        ("granted", "Access granted"),
-        ("outside", "Outside approved office"),
+        ("present", "At workplace — present"),
+        ("outside", "Outside workplace — absent"),
+        ("granted", "Legacy: access granted"),
         ("inaccurate", "Location accuracy insufficient"),
         ("denied", "Location permission denied"),
         ("invalid_link", "Invalid or revoked link"),
