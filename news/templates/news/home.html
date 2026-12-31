@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Latest News by Topic | NewsByTopic{% endblock %}
+{% block content %}
+<section class="hero-section"><div class="container py-5"><p class="eyebrow mb-2">THE WORLD, IN CONTEXT</p><div class="row align-items-end g-3"><div class="col-lg-8"><h1 class="display-4 fw-bold mb-3">News that follows <span class="text-gold">your topics.</span></h1><p class="lead mb-0 text-white-50">Explore the latest reporting across Kenya, the Horn of Africa, the continent and the world.</p></div><div class="col-lg-4 text-lg-end"><span class="coverage-pill"><i class="bi bi-globe2 me-2"></i>Global · Africa · East Africa</span></div></div></div></section>
+<div class="container py-5">
+  <div class="section-heading mb-4"><div><p class="eyebrow">EXPLORE</p><h2 class="h3 mb-0">Browse topics</h2></div><span class="text-secondary small">{{ topics|length }} topics</span></div>
+  <div class="row g-3">{% for topic in topics %}<div class="col-6 col-md-4 col-xl-3"><a class="topic-card" href="{% url 'news:topic' topic.slug %}"><span class="topic-icon"><i class="bi bi-arrow-up-right"></i></span><h3>{{ topic.name }}</h3><p>{{ topic.description|default:"Explore the latest updates." }}</p></a></div>{% empty %}<div class="col-12"><div class="empty-state">Topics are being prepared. Please check back shortly.</div></div>{% endfor %}</div>
+  <div class="section-heading mt-5 mb-4"><div><p class="eyebrow">LATEST UPDATES</p><h2 class="h3 mb-0">Recent headlines</h2></div></div>
+  <div class="row g-3">{% for article in featured_articles %}<div class="col-md-6"><article class="article-card h-100"><span class="article-topic">{{ article.topic.name }}</span><h3>{{ article.title }}</h3><p>{{ article.summary|truncatewords:32 }}</p><div class="article-meta">{{ article.source_name|default:"News source" }}{% if article.published_at %} · {{ article.published_at|date:"j M Y, H:i" }}{% endif %}</div><a href="{{ article.url }}" target="_blank" rel="noopener noreferrer" class="stretched-link" aria-label="Read {{ article.title }} at publisher"></a></article></div>{% empty %}<div class="col-12"><div class="empty-state"><i class="bi bi-rss me-2"></i>RSS headlines will appear here when the news feed service is connected in Phase III.</div></div>{% endfor %}</div>
+</div>
+{% endblock %}
