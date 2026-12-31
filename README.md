@@ -9,8 +9,8 @@ A lightweight, topic-led news reader built with Django. NewsByTopic is designed 
 - Stable topic URLs at /topic/<slug>/.
 - Responsive Bootstrap 5 interface using CDN assets.
 - Initial topic catalogue: Kenya, Somalia, Ethiopia, East Africa, Africa, World, Geopolitics, Technology, Cybersecurity and Business.
-- SQLite for local development; PostgreSQL-ready configuration.
-- Basic automated model and view tests.
+- SQLite for local development; optional PostgreSQL support.
+- Basic automated model and view tests, plus GitHub Actions checks.
 
 Location permission enforcement, RSS ingestion, caching and Flaredantic public tunnelling are planned for subsequent phases. The location gate will use the browser Geolocation API and will require a secure context (HTTPS, or localhost). Coordinates should be used only for the access check and must not be stored.
 
@@ -37,9 +37,11 @@ Django 6.1.4 is pinned as the current stable release at project initialisation. 
 
 Open http://127.0.0.1:8000/ and administer topics at http://127.0.0.1:8000/admin/.
 
+For PostgreSQL, install the optional driver with pip install -r requirements-postgres.txt and set DATABASE_URL in .env.
+
 ## Configuration
 
-Copy .env.example to .env and adjust values as needed. Environment variables are read directly by Django settings; for local development, export them in your shell. Never commit secrets.
+Copy .env.example to .env and adjust values as needed. The application loads this file automatically. Never commit secrets.
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -47,13 +49,14 @@ Copy .env.example to .env and adjust values as needed. Environment variables are
 | DJANGO_DEBUG | True | Disable in production |
 | DJANGO_ALLOWED_HOSTS | localhost, 127.0.0.1 | Comma-separated hostnames |
 | DJANGO_TIME_ZONE | Africa/Nairobi | Application timezone |
-| DATABASE_URL | unset | Optional PostgreSQL URL (requires psycopg) |
+| DATABASE_URL | unset | Optional PostgreSQL URL (install requirements-postgres.txt) |
 
 ## Project layout
 
     config/                 Django project configuration
     news/                   Topics, articles and public views
     news/management/        Topic catalogue command
+    news/migrations/        Database schema migrations
     templates/              Shared page templates
     static/                 Project-owned static assets
 
