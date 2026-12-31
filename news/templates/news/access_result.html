@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Workplace access · NewsByTopic{% endblock %}
+{% block content %}
+<section class="container py-5" style="max-width:720px">
+  <div class="card border-0 shadow-sm p-4 p-md-5">
+    <h1 class="h3 fw-bold">Access not granted</h1>
+    <p class="text-secondary mb-4">{{ message }}</p>
+    <a class="btn btn-outline-primary" href="javascript:history.back()">Return to verification</a>
+  </div>
+</section>
+{% endblock %}
