@@ -21,8 +21,10 @@ def _audit(request, event, user=None, office=None, latitude=None, longitude=None
 
 def _has_workplace_access(request):
     user_id = request.session.get("news_access_user_id")
+    link_id = request.session.get("news_access_link_id")
+    token_hash = request.session.get("news_access_token_hash")
     verified_at = request.session.get("news_access_verified_at")
-    if not user_id or not verified_at:
+    if not user_id or not link_id or not token_hash or not verified_at:
         return False
     try:
         verified = datetime.fromisoformat(verified_at)
@@ -30,7 +32,7 @@ def _has_workplace_access(request):
             request.session.pop("news_access_user_id", None)
             request.session.pop("news_access_verified_at", None)
             return False
-        link = UserAccessLink.objects.select_related("user").get(user_id=user_id, is_active=True)
+        link = UserAccessLink.objects.select_related("user").get(pk=link_id, user_id=user_id, token_hash=token_hash, is_active=True)
         return link.user.is_active and (not link.expires_at or link.expires_at > timezone.now())
     except (UserAccessLink.DoesNotExist, ValueError, TypeError):
         return False
@@ -86,6 +88,8 @@ def access_link(request, token):
     link.last_used_at = timezone.now()
     link.save(update_fields=["last_used_at"])
     request.session["news_access_user_id"] = link.user_id
+    request.session["news_access_link_id"] = link.pk
+    request.session["news_access_token_hash"] = link.token_hash
     request.session["news_access_verified_at"] = timezone.now().isoformat()
     request.session.set_expiry(8 * 60 * 60)
     messages.success(request, f"Workplace access verified. Welcome, {link.user.get_full_name() or link.user.get_username()}.")
