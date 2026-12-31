@@ -1,4 +1,3 @@
-from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
@@ -35,9 +34,7 @@ def access_link(request, token):
 
     office = Office.objects.filter(is_active=True).first()
     if request.method == "GET":
-        return render(request, "news/access_gate.html", {
-            "office_name": office.name if office else "Not yet configured"
-        })
+        return render(request, "news/access_gate.html")
 
     latitude = longitude = accuracy = distance = None
     event = "missing_location"
@@ -70,15 +67,6 @@ def access_link(request, token):
     request.session["news_access_token_hash"] = link.token_hash
     request.session["news_access_verified_at"] = timezone.now().isoformat()
     request.session.set_expiry(8 * 60 * 60)
-
-    labels = {
-        "present": "Your location was recorded as at the workplace.",
-        "outside": "Your location was recorded as outside the workplace (absent). News access remains available.",
-        "inaccurate": "Your location was recorded, but GPS accuracy was insufficient to classify workplace attendance. News access remains available.",
-        "denied": "Location permission was denied. This attempt was logged as location unavailable; news access remains available.",
-        "missing_location": "Location was unavailable or the office reference is not configured. The attempt was logged; news access remains available.",
-    }
-    messages.info(request, labels[event])
     return redirect("news:home")
 
 
