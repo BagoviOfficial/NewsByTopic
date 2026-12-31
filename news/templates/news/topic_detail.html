@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.name }} News | NewsByTopic{% endblock %}
+{% block content %}
+<section class="topic-hero"><div class="container py-5"><a href="{% url 'news:home' %}" class="back-link"><i class="bi bi-arrow-left me-2"></i>All topics</a><p class="eyebrow mt-4">TOPIC BRIEFING</p><h1 class="display-5 fw-bold">{{ topic.name }}</h1><p class="lead text-white-50 mb-0">{{ topic.description }}</p></div></section>
+<div class="container py-5"><div class="d-flex justify-content-between align-items-center mb-4"><h2 class="h4 mb-0">Latest updates</h2><span class="text-secondary small">{{ articles|length }} articles</span></div><div class="row g-3">
+{% for article in articles %}<div class="col-md-6"><article class="article-card h-100"><h3>{{ article.title }}</h3><p>{{ article.summary|truncatewords:45 }}</p><div class="article-meta">{{ article.source_name|default:"News source" }}{% if article.published_at %} · {{ article.published_at|date:"j M Y, H:i" }}{% endif %}</div><a href="{{ article.url }}" target="_blank" rel="noopener noreferrer" class="stretched-link" aria-label="Read {{ article.title }} at publisher"></a></article></div>
+{% empty %}<div class="col-12"><div class="empty-state">No articles have been added to this topic yet. RSS updates will populate this page in Phase III.</div></div>{% endfor %}
+</div></div>
+{% endblock %}
