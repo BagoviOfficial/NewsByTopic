@@ -70,32 +70,30 @@ Default coverage is Global + Africa + East Africa. Topic availability and feed m
 
 - Use HTTPS for public deployments.
 - Set a strong secret key, disable debug mode and configure allowed hosts.
-- Keep precise browser coordinates out of application logs and the database.
+- Protect precise attendance coordinates and device/IP audit data; restrict access and apply a documented retention period.
 - Do not treat browser geolocation as identity or proof of a user's physical presence.
 - The Django development server is for development only; use a production WSGI/ASGI server behind a reverse proxy for deployment.
 
 
-## Phase II — Workplace access control
+## Phase II — Workplace attendance and access links
 
-Phase II adds personal staff access links and an office geofence.
+Phase II uses geolocation for attendance auditing only. It does **not** restrict news access by location.
 
-1. Run migrations: `python manage.py migrate`.
-2. Create an administrator: `python manage.py createsuperuser`.
-3. Open `/admin/` and add an **Office** with its actual latitude and longitude, a geofence radius (default 150 metres), and maximum acceptable GPS accuracy (default 100 metres). Do not use example or guessed coordinates.
-4. Create staff accounts in Django admin.
-5. In the Users list, select staff accounts and choose **Generate/rotate unique workplace news links**. Each selected account receives a distinct random bearer link. Copy the links from the one-time admin success message and distribute them privately. The database stores only a SHA-256 token hash; raw links cannot be recovered.
-6. Users open their personal link, read the location/device audit notice, and press the verification button. The browser then requests location permission. The service grants an eight-hour session only when the reported position is inside the configured office radius and meets the accuracy threshold.
-7. Review **Access logs** in Django admin. Logs include user, event, office, reported coordinates and accuracy (when supplied), distance from the office, server-observed IP address, browser/device user-agent, timestamp, and a short link fingerprint. Invalid, expired, denied, inaccurate and out-of-office attempts are also recorded.
-8. Revoke a link by setting its **Active** flag to off in the User access links admin.
+1. Run `python manage.py migrate`.
+2. Create an administrator with `python manage.py createsuperuser`.
+3. In Django Admin, add the office's actual latitude and longitude, an attendance radius (default 150 metres), and the maximum acceptable GPS accuracy (default 100 metres). The radius is used only to classify attendance, never to block news.
+4. Create staff accounts. From the Users list, select staff and choose **Generate/rotate unique workplace news links**. Each account receives an individual random link. Copy and distribute the one-time links privately; only token hashes are stored.
+5. When a user opens their link, the browser requests location after the user presses the clearly labelled button. The system records the user, time, reported coordinates and accuracy, distance from the office, IP address, browser/device user-agent and link fingerprint.
+6. The event is classified as **At workplace — present**, **Outside workplace — absent**, **Location accuracy insufficient**, or **Location unavailable/permission denied**. The news remains accessible in every location category.
+7. In **Access logs**, filter by date using the date hierarchy and select the relevant month/records. Use **Export selected attendance/access logs as CSV** for monthly performance auditing.
+8. Revoke a personal link by disabling it in **User access links**. A revoked, invalid or expired link cannot be used.
 
-**Deployment notes:** Browser geolocation requires HTTPS, except on localhost. Configure the exact public host in `DJANGO_ALLOWED_HOSTS` and use HTTPS for any tunnel or public deployment. The IP address is the address seen by Django; reverse-proxy deployments need a deliberately configured trusted-proxy policy before forwarded IP headers can be relied upon. Do not expose the Django admin publicly without strong passwords, HTTPS and appropriate access restrictions.
-
-**Accuracy and privacy:** Browser GPS can be imprecise or spoofed and is not proof of physical presence. Consider an additional office Wi-Fi/VPN or managed-device check for higher assurance. Staff must be informed of the purpose, fields collected, retention period and who can access audit records. Set a documented retention period and restrict log access to authorised administrators. This feature does not run background tracking; the browser location request occurs after the user presses the verification button.
+**Important:** A workplace reference location and radius are still required to determine whether a user is inside or outside the office, but this is a soft attendance boundary, not an access-control geofence. Browser GPS can be inaccurate or spoofed; an outside result should be treated as an attendance signal for review, not conclusive proof of absence. Staff should be informed of the data collected, purpose, retention period and authorised reviewers. Location is requested on link activation, not tracked in the background. Public deployments require HTTPS.
 
 ## Roadmap
 
 1. Phase I: Django foundation, topic catalogue, responsive topic pages.
-2. Phase II: Browser geolocation permission gate and accessible permission/error states.
+2. Phase II: Personal staff links, transparent location attendance logs and monthly CSV audits.
 3. Phase III: RSS ingestion, scheduled refresh, caching and article search.
 4. Phase IV: Flaredantic tunnel launcher and public HTTPS URL workflow.
 5. Phase V: Security review, deployment guide and operational tests.
