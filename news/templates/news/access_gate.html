@@ -47,7 +47,7 @@
         status.textContent = error.code === error.PERMISSION_DENIED
           ? "Location permission was denied. Allow location access in your browser settings and retry."
           : "Unable to obtain your location. Check device location settings and retry.";
-        button.disabled = false;
+        form.submit();
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
