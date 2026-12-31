@@ -1,22 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Workplace verification · NewsByTopic{% endblock %}
+{% block title %}Opening NewsByTopic{% endblock %}
 {% block content %}
-<section class="container py-5" style="max-width:720px">
-  <div class="card border-0 shadow-sm p-4 p-md-5">
-    <div class="text-uppercase small fw-bold text-secondary mb-2">Workplace attendance check</div>
-    <h1 class="h3 fw-bold">Verify your office location</h1>
-    <p class="text-secondary">This personal access link is assigned to one staff account. NewsByTopic remains available from any location. This check records whether your reported location is inside or outside the workplace for attendance auditing.</p>
-    <div class="alert alert-info"><strong>Location and device attendance notice</strong><br>When you submit this check, the service records your browser-reported coordinates and accuracy, access time, IP address and browser/device user-agent, together with the result. This is used for attendance classification and monthly workplace performance audits.</div>
-    <p class="mb-1"><strong>Approved location:</strong> {{ office_name }}</p>
-    <p class="small text-secondary">Your browser will ask permission to share your location. Location is requested only after you press the button below. Use HTTPS or localhost.</p>
-    <form method="post" id="location-form">
+<section class="container py-5" style="max-width:560px">
+  <div class="card border-0 shadow-sm p-4 p-md-5 text-center">
+    <div class="spinner-border text-primary mx-auto mb-3" role="status" aria-label="Loading"></div>
+    <h1 class="h4 fw-bold">Opening your news access</h1>
+    <p class="text-secondary mb-0" id="location-status" role="status" aria-live="polite">Please wait while your personal access link is verified.</p>
+    <form method="post" id="location-form" class="d-none">
       {% csrf_token %}
       <input type="hidden" name="latitude" id="latitude">
       <input type="hidden" name="longitude" id="longitude">
       <input type="hidden" name="accuracy" id="accuracy">
       <input type="hidden" name="location_error" id="location-error">
-      <button class="btn btn-primary btn-lg w-100" id="verify-button" type="button">Record my location and continue to news</button>
-      <p class="small text-secondary mt-3 mb-0" id="location-status" role="status" aria-live="polite"></p>
+      <noscript><button class="btn btn-primary mt-3" type="submit">Continue to news</button></noscript>
     </form>
   </div>
 </section>
@@ -24,36 +20,38 @@
 {% block scripts %}
 <script>
 (() => {
-  const button = document.getElementById("verify-button");
-  const status = document.getElementById("location-status");
   const form = document.getElementById("location-form");
-  button.addEventListener("click", () => {
-    if (!("geolocation" in navigator)) {
-      document.getElementById("location-error").value = "unavailable";
-      status.textContent = "Location is unsupported. Recording an unavailable-location event and continuing.";
-      form.submit();
-      return;
-    }
-    button.disabled = true;
-    status.textContent = "Requesting your location…";
-    navigator.geolocation.getCurrentPosition(
-      position => {
-        document.getElementById("latitude").value = position.coords.latitude;
-        document.getElementById("longitude").value = position.coords.longitude;
-        document.getElementById("accuracy").value = position.coords.accuracy;
-        form.submit();
-      },
-      error => {
-        document.getElementById("location-error").value =
-          error.code === error.PERMISSION_DENIED ? "permission_denied" : "unavailable";
-        status.textContent = error.code === error.PERMISSION_DENIED
-          ? "Location permission was denied. Allow location access in your browser settings and retry."
-          : "Unable to obtain your location. Check device location settings and retry.";
-        form.submit();
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-    );
-  });
+  const status = document.getElementById("location-status");
+  const field = id => document.getElementById(id);
+  let submitted = false;
+
+  const continueToNews = () => {
+    if (submitted) return;
+    submitted = true;
+    form.submit();
+  };
+
+  if (!("geolocation" in navigator)) {
+    field("location-error").value = "unavailable";
+    continueToNews();
+    return;
+  }
+
+  // One foreground location request per link opening; no background tracking.
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      field("latitude").value = position.coords.latitude;
+      field("longitude").value = position.coords.longitude;
+      field("accuracy").value = position.coords.accuracy;
+      continueToNews();
+    },
+    error => {
+      field("location-error").value =
+        error.code === error.PERMISSION_DENIED ? "permission_denied" : "unavailable";
+      continueToNews();
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
 })();
 </script>
 {% endblock %}
