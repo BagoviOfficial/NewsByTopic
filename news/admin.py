@@ -1,5 +1,11 @@
-from django.contrib import admin
-from .models import NewsArticle, Topic
+from django.contrib import admin, messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.utils.html import format_html
+
+from .access import generate_access_token, hash_access_token
+from .models import AccessLog, NewsArticle, Office, Topic, UserAccessLink
+
 
 @admin.register(Topic)
 class TopicAdmin(admin.ModelAdmin):
@@ -17,3 +23,58 @@ class NewsArticleAdmin(admin.ModelAdmin):
     list_filter = ("topic", "source_name")
     search_fields = ("title", "summary", "source_name")
     readonly_fields = ("created_at",)
+
+
+@admin.register(Office)
+class OfficeAdmin(admin.ModelAdmin):
+    list_display = ("name", "radius_metres", "max_accuracy_metres", "is_active")
+    list_filter = ("is_active",)
+
+
+@admin.register(AccessLog)
+class AccessLogAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "user", "event", "office", "ip_address", "distance_metres")
+    list_filter = ("event", "office", "created_at")
+    search_fields = ("user__username", "user__email", "ip_address", "user_agent")
+    readonly_fields = [field.name for field in AccessLog._meta.fields]
+    date_hierarchy = "created_at"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(UserAccessLink)
+class UserAccessLinkAdmin(admin.ModelAdmin):
+    list_display = ("user", "is_active", "expires_at", "created_at", "last_used_at")
+    list_filter = ("is_active",)
+    search_fields = ("user__username", "user__email")
+
+
+User = get_user_model()
+
+
+@admin.register(User)
+class StaffUserAdmin(BaseUserAdmin):
+    actions = ("generate_personal_access_links",)
+
+    @admin.action(description="Generate/rotate unique workplace news links for selected users")
+    def generate_personal_access_links(self, request, queryset):
+        base = request.build_absolute_uri("/").rstrip("/")
+        links = []
+        for user in queryset:
+            token = generate_access_token()
+            UserAccessLink.objects.update_or_create(
+                user=user,
+                defaults={"token_hash": hash_access_token(token), "is_active": True},
+            )
+            links.append(f"{user.get_username()}: {base}/access/{token}/")
+        self.message_user(
+            request,
+            format_html("Generated {} personal link(s). Copy them from this response now; the raw tokens are not stored.", len(links)),
+            messages.SUCCESS,
+        )
+        # Never persist raw bearer tokens. The link issuer should copy the returned one-time output.
+        request.session["issued_news_links_once"] = links
