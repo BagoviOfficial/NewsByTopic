@@ -1,4 +1,7 @@
+import csv
+
 from django.contrib import admin, messages
+from django.http import HttpResponse
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.html import format_html, format_html_join
@@ -38,6 +41,18 @@ class AccessLogAdmin(admin.ModelAdmin):
     search_fields = ("user__username", "user__email", "ip_address", "user_agent")
     readonly_fields = [field.name for field in AccessLog._meta.fields]
     date_hierarchy = "created_at"
+
+    actions = ("export_monthly_audit_csv",)
+
+    @admin.action(description="Export selected attendance/access logs as CSV")
+    def export_monthly_audit_csv(self, request, queryset):
+        response = HttpResponse(content_type="text/csv")
+        response["Content-Disposition"] = 'attachment; filename="newsbytopic-attendance-audit.csv"'
+        writer = csv.writer(response)
+        writer.writerow(["timestamp", "username", "event", "office", "latitude", "longitude", "accuracy_metres", "distance_metres", "ip_address", "user_agent", "link_fingerprint"])
+        for row in queryset.select_related("user", "office").iterator():
+            writer.writerow([row.created_at.isoformat(), row.user.get_username() if row.user else "", row.get_event_display(), row.office.name if row.office else "", row.latitude, row.longitude, row.accuracy_metres, row.distance_metres, row.ip_address, row.user_agent, row.link_fingerprint])
+        return response
 
     def has_add_permission(self, request):
         return False
