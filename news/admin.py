@@ -1,7 +1,7 @@
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
 
 from .access import generate_access_token, hash_access_token
 from .models import AccessLog, NewsArticle, Office, Topic, UserAccessLink
@@ -71,10 +71,10 @@ class StaffUserAdmin(BaseUserAdmin):
                 defaults={"token_hash": hash_access_token(token), "is_active": True},
             )
             links.append(f"{user.get_username()}: {base}/access/{token}/")
-        self.message_user(
-            request,
-            format_html("Generated {} personal link(s). Copy them from this response now; the raw tokens are not stored.", len(links)),
-            messages.SUCCESS,
-        )
-        # Never persist raw bearer tokens. The link issuer should copy the returned one-time output.
-        request.session["issued_news_links_once"] = links
+        if links:
+            lines = format_html_join("<br>", "{}", ((line,) for line in links))
+            self.message_user(
+                request,
+                format_html("Generated personal links (copy and distribute securely; raw tokens cannot be recovered):<br>{}", lines),
+                messages.SUCCESS,
+            )
