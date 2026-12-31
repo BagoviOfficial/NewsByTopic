@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1931">
+  <meta name="description" content="NewsByTopic — the latest news, organised by topic.">
+  <title>{% block title %}NewsByTopic{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark site-nav">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{% url 'news:home' %}"><span class="brand-mark">N</span> NewsByTopic</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        {% for item in navigation_topics %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'news:topic' item.slug %}">{{ item.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</nav>
+<main>{% block content %}{% endblock %}</main>
+<footer class="site-footer mt-5"><div class="container py-4 d-flex flex-column flex-md-row justify-content-between gap-2"><span>© {% now "Y" %} BAGOVI TECHNOLOGIES · NewsByTopic</span><span>Independent topic-led news discovery</span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
