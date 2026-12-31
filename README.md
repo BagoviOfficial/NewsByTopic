@@ -74,6 +74,24 @@ Default coverage is Global + Africa + East Africa. Topic availability and feed m
 - Do not treat browser geolocation as identity or proof of a user's physical presence.
 - The Django development server is for development only; use a production WSGI/ASGI server behind a reverse proxy for deployment.
 
+
+## Phase II — Workplace access control
+
+Phase II adds personal staff access links and an office geofence.
+
+1. Run migrations: `python manage.py migrate`.
+2. Create an administrator: `python manage.py createsuperuser`.
+3. Open `/admin/` and add an **Office** with its actual latitude and longitude, a geofence radius (default 150 metres), and maximum acceptable GPS accuracy (default 100 metres). Do not use example or guessed coordinates.
+4. Create staff accounts in Django admin.
+5. In the Users list, select staff accounts and choose **Generate/rotate unique workplace news links**. Each selected account receives a distinct random bearer link. Copy the links from the one-time admin success message and distribute them privately. The database stores only a SHA-256 token hash; raw links cannot be recovered.
+6. Users open their personal link, read the location/device audit notice, and press the verification button. The browser then requests location permission. The service grants an eight-hour session only when the reported position is inside the configured office radius and meets the accuracy threshold.
+7. Review **Access logs** in Django admin. Logs include user, event, office, reported coordinates and accuracy (when supplied), distance from the office, server-observed IP address, browser/device user-agent, timestamp, and a short link fingerprint. Invalid, expired, denied, inaccurate and out-of-office attempts are also recorded.
+8. Revoke a link by setting its **Active** flag to off in the User access links admin.
+
+**Deployment notes:** Browser geolocation requires HTTPS, except on localhost. Configure the exact public host in `DJANGO_ALLOWED_HOSTS` and use HTTPS for any tunnel or public deployment. The IP address is the address seen by Django; reverse-proxy deployments need a deliberately configured trusted-proxy policy before forwarded IP headers can be relied upon. Do not expose the Django admin publicly without strong passwords, HTTPS and appropriate access restrictions.
+
+**Accuracy and privacy:** Browser GPS can be imprecise or spoofed and is not proof of physical presence. Consider an additional office Wi-Fi/VPN or managed-device check for higher assurance. Staff must be informed of the purpose, fields collected, retention period and who can access audit records. Set a documented retention period and restrict log access to authorised administrators. This feature does not run background tracking; the browser location request occurs after the user presses the verification button.
+
 ## Roadmap
 
 1. Phase I: Django foundation, topic catalogue, responsive topic pages.
