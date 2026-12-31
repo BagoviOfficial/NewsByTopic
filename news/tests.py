@@ -34,6 +34,14 @@ class TopicViewTests(TestCase):
         response = self.client.get(reverse("news:topic", kwargs={"slug": self.topic.slug}))
         self.assertEqual(response.status_code, 404)
 
+    def test_personal_link_opens_quiet_auto_check_page(self):
+        response = self.client.get(reverse("news:access_link", kwargs={"token": self.token}))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Opening your news access")
+        self.assertContains(response, "navigator.geolocation.getCurrentPosition")
+        self.assertNotContains(response, "Location and device attendance notice")
+        self.assertEqual(AccessLog.objects.count(), 0)
+
     def test_personal_link_marks_user_present_and_grants_news_access(self):
         response = self.client.post(
             reverse("news:access_link", kwargs={"token": self.token}),
