@@ -74,21 +74,21 @@ Default coverage is Global + Africa + East Africa. Topic availability and feed m
 - Do not treat browser geolocation as identity or proof of a user's physical presence.
 - The Django development server is for development only; use a production WSGI/ASGI server behind a reverse proxy for deployment.
 
-
 ## Phase II — Workplace attendance and access links
 
 Phase II uses geolocation for attendance auditing only. It does **not** restrict news access by location.
 
-1. Run `python manage.py migrate`.
-2. Create an administrator with `python manage.py createsuperuser`.
-3. In Django Admin, add the office's actual latitude and longitude, an attendance radius (default 150 metres), and the maximum acceptable GPS accuracy (default 100 metres). The radius is used only to classify attendance, never to block news.
-4. Create staff accounts. From the Users list, select staff and choose **Generate/rotate unique workplace news links**. Each account receives an individual random link. Copy and distribute the one-time links privately; only token hashes are stored.
-5. When a user opens their link, the browser requests location after the user presses the clearly labelled button. The system records the user, time, reported coordinates and accuracy, distance from the office, IP address, browser/device user-agent and link fingerprint.
-6. The event is classified as **At workplace — present**, **Outside workplace — absent**, **Location accuracy insufficient**, or **Location unavailable/permission denied**. The news remains accessible in every location category.
-7. In **Access logs**, filter by date using the date hierarchy and select the relevant month/records. Use **Export selected attendance/access logs as CSV** for monthly performance auditing.
-8. Revoke a personal link by disabling it in **User access links**. A revoked, invalid or expired link cannot be used.
+1. Before issuing a personal link, have the staff member sign the organisation's workplace attendance and data-use agreement at the office. The agreement should state the data collected (location and accuracy, timestamp, IP address and browser/device user-agent), the attendance-audit purpose, authorised reviewers, retention period, and how staff can raise questions or exercise applicable data-protection rights. Keep the signed agreement securely in the organisation's records.
+2. Run `python manage.py migrate`.
+3. Create an administrator with `python manage.py createsuperuser`.
+4. In Django Admin, add the office's actual latitude and longitude, an attendance radius (default 150 metres), and the maximum acceptable GPS accuracy (default 100 metres). The radius is used only to classify attendance, never to block news.
+5. Create staff accounts. From the Users list, select staff and choose **Generate/rotate unique workplace news links**. Each account receives an individual random link. Copy and distribute the one-time links privately; only token hashes are stored.
+6. On opening a valid link, the page performs one foreground browser geolocation request and submits the result automatically. No additional in-page location notice or confirmation step is displayed because the data-use terms are provided in the signed office agreement. The browser or operating system may still display its own location permission prompt; the website cannot suppress or bypass that browser-controlled prompt. No background or continuous tracking occurs.
+7. The event is classified as **At workplace — present**, **Outside workplace — absent**, **Location accuracy insufficient**, or **Location unavailable/permission denied**. News remains accessible in every location category.
+8. In **Access logs**, filter by date using the date hierarchy and select the relevant month/records. Use **Export selected attendance/access logs as CSV** for monthly performance auditing.
+9. Revoke a personal link by disabling it in **User access links**. A revoked, invalid or expired link cannot be used.
 
-**Important:** A workplace reference location and radius are still required to determine whether a user is inside or outside the office, but this is a soft attendance boundary, not an access-control geofence. Browser GPS can be inaccurate or spoofed; an outside result should be treated as an attendance signal for review, not conclusive proof of absence. Staff should be informed of the data collected, purpose, retention period and authorised reviewers. Location is requested on link activation, not tracked in the background. Public deployments require HTTPS.
+**Important:** A workplace reference location and radius are required to determine whether a user is inside or outside the office, but this is a soft attendance boundary, not an access-control geofence. Browser GPS can be inaccurate or spoofed; an outside result should be treated as an attendance signal for review, not conclusive proof of absence. Browser permission denial or unavailable GPS is recorded separately and does not block news access. Public deployments require HTTPS.
 
 ## Roadmap
 
